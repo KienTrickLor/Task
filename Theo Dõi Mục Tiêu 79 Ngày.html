@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mục Tiêu 79 Ngày - 300k/Ngày</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter hỗ trợ tiếng Việt sắc nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn cho giao diện tối */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Hiệu ứng nhấn mượt mà trên mobile */
+        .tap-highlight-none {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200 tap-highlight-none">
+
+    <!-- Container chính -->
+    <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Mục Tiêu 79 Ngày</h1>
+                </div>
+                <p class="text-sm text-slate-400 mt-1">300.000đ/ngày • Chia 10 lần (30.000đ/lần) • Tổng 23.700.000đ</p>
+            </div>
+
+            <!-- Cụm nút Sao lưu / Khôi phục / Reset -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportData()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition active:scale-95" title="Tải xuống file sao lưu JSON">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Sao lưu
+                </button>
+                <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition cursor-pointer active:scale-95" title="Khôi phục từ file JSON">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Khôi phục
+                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+                <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-rose-950/40 hover:bg-rose-900/50 text-rose-400 border border-rose-900/50 transition active:scale-95" title="Xóa toàn bộ tiến độ">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    Reset
+                </button>
+            </div>
+        </header>
+
+        <!-- 1. DASHBOARD TỔNG QUAN -->
+        <section aria-label="Tổng quan tiến độ" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-5">
+                <!-- Đã đạt được -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Đã đạt được</span>
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                        <span id="statEarned" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">0đ</span>
+                        <span class="text-xs text-slate-500">/ 23.700.000đ</span>
+                    </div>
+                </div>
+
+                <!-- Còn thiếu -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Số tiền còn thiếu</span>
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                        <span id="statRemaining" class="text-2xl sm:text-3xl font-bold text-slate-200 tracking-tight">23.700.000đ</span>
+                    </div>
+                </div>
+
+                <!-- Số ngày hoàn thành -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Ngày đạt 10/10</span>
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                        <span id="statCompletedDays" class="text-2xl sm:text-3xl font-bold text-sky-400 tracking-tight">0</span>
+                        <span class="text-sm text-slate-400">/ 79 ngày</span>
+                        <span id="statTotalTasks" class="ml-auto text-xs font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">0/790 lần</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh Progress Bar Tổng Thể -->
+            <div>
+                <div class="flex justify-between items-center text-xs sm:text-sm mb-2">
+                    <span class="font-medium text-slate-300">Tiến độ tổng mục tiêu</span>
+                    <span id="statPercent" class="font-bold text-emerald-400">0.0%</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                    <div id="overallProgressBar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. KHU VỰC THAO TÁC NHANH CHO NGÀY ĐANG CHỌN -->
+        <section aria-label="Thao tác nhanh trong ngày" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <!-- Nút lùi ngày -->
+                    <button onclick="changeSelectedDay(-1)" id="btnPrevDay" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 transition active:scale-95" title="Ngày trước">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="activeDayTitle" class="text-xl sm:text-2xl font-extrabold text-white">Ngày 1</h2>
+                            <span id="activeDayBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-slate-400">Chưa bắt đầu</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                            Đã đạt: <strong id="activeDayMoney" class="text-emerald-400">0đ</strong> / 300.000đ (<span id="activeDayCount">0</span>/10 lần)
+                        </p>
+                    </div>
+
+                    <!-- Nút tiến ngày -->
+                    <button onclick="changeSelectedDay(1)" id="btnNextDay" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 transition active:scale-95" title="Ngày tiếp theo">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+
+                <!-- Nút Hoàn thành cả ngày / Bỏ chọn cả ngày -->
+                <div class="flex items-center gap-2">
+                    <button onclick="jumpToCurrentIncomplete()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+                        Tới ngày chưa xong
+                    </button>
+                    <button id="btnToggleFullDay" onclick="toggleFullDay()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/50 transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Hoàn thành cả ngày (10/10)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh tiến độ riêng của ngày đang chọn -->
+            <div class="my-4">
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div id="dayProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 10 nút bấm lớn đại diện cho 10 lần (Lần 1 -> Lần 10) -->
+            <div id="tasksGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
+                <!-- Sẽ được render bằng JavaScript -->
+            </div>
+        </section>
+
+        <!-- 3. LƯỚI 79 NGÀY -->
+        <section aria-label="Danh sách 79 ngày" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Lộ trình 79 Ngày</h3>
+                    <p class="text-xs text-slate-400">Chạm vào từng ngày để xem hoặc cập nhật chi tiết 10 lần</p>
+                </div>
+                <!-- Chú thích màu sắc -->
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-slate-950 border border-slate-800 inline-block"></span>
+                        <span>Chưa làm (0/10)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/50 inline-block"></span>
+                        <span>Đang làm (1-9/10)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
+                        <span>Hoàn thành (10/10)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid hiển thị 79 ngày -->
+            <div id="daysGrid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 sm:gap-2.5">
+                <!-- Sẽ được render bằng JavaScript -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal Xác Nhận Reset (Thay thế alert/confirm mặc định) -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 text-rose-400 mb-3">
+                <div class="p-2.5 rounded-full bg-rose-500/10 border border-rose-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-white">Xác nhận đặt lại dữ liệu?</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                Hành động này sẽ xóa toàn bộ tiến độ của cả <strong class="text-white">79 ngày</strong> về <strong class="text-rose-400">0đ</strong>. Bạn nên tải bản sao lưu trước khi thực hiện. Bạn có chắc chắn muốn tiếp tục?
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                    Hủy bỏ
+                </button>
+                <button onclick="confirmResetData()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+                    Xóa toàn bộ & Làm lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Thông Báo Nhanh -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // CẤU HÌNH HẰNG SỐ MỤC TIÊU
+        // ==========================================
+        const TOTAL_DAYS = 79;
+        const TASKS_PER_DAY = 10;
+        const AMOUNT_PER_TASK = 30000; // 30.000đ
+        const AMOUNT_PER_DAY = TASKS_PER_DAY * AMOUNT_PER_TASK; // 300.000đ
+        const TOTAL_GOAL_AMOUNT = TOTAL_DAYS * AMOUNT_PER_DAY; // 23.700.000đ
+        const STORAGE_KEY = 'goal_79_days_300k_tracker_v1';
+
+        // ==========================================
+        // TRẠNG THÁI ỨNG DỤNG (STATE)
+        // ==========================================
+        // Mảng 79 phần tử, mỗi phần tử là mảng 10 giá trị boolean (true/false)
+        let progressData = [];
+        let selectedDayIndex = 0; // Chỉ số từ 0 đến 78 (tương ứng Ngày 1 đến Ngày 79)
+
+        // ==========================================
+        // KHỞI TẠO & LƯU TRỮ DỮ LIỆU
+        // ==========================================
+        function createEmptyData() {
+            return Array.from({ length: TOTAL_DAYS }, () => Array(TASKS_PER_DAY).fill(false));
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length === TOTAL_DAYS) {
+                        progressData = parsed.map(day =>
+                            Array.isArray(day) && day.length === TASKS_PER_DAY
+                                ? day.map(Boolean)
+                                : Array(TASKS_PER_DAY).fill(false)
+                        );
+                    } else {
+                        progressData = createEmptyData();
+                    }
+                } else {
+                    progressData = createEmptyData();
+                }
+            } catch (error) {
+                console.error('Lỗi đọc dữ liệu từ localStorage:', error);
+                progressData = createEmptyData();
+            }
+
+            // Tự động chọn ngày đầu tiên chưa hoàn thành đủ 10/10
+            const firstIncomplete = progressData.findIndex(day => day.filter(Boolean).length < TASKS_PER_DAY);
+            selectedDayIndex = firstIncomplete !== -1 ? firstIncomplete : 0;
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+            } catch (error) {
+                console.error('Lỗi lưu dữ liệu:', error);
+                showToast('Không thể lưu dữ liệu vào trình duyệt!', 'error');
+            }
+        }
+
+        // ==========================================
+        // ĐỊNH DẠNG TIỀN TỆ VNĐ
+        // ==========================================
+        function formatVND(amount) {
+            return amount.toLocaleString('vi-VN') + 'đ';
+        }
+
+        // ==========================================
+        // XỬ LÝ TƯƠNG TÁC NGƯỜI DÙNG
+        // ==========================================
+        function toggleTask(taskIndex) {
+            progressData[selectedDayIndex][taskIndex] = !progressData[selectedDayIndex][taskIndex];
+            saveData();
+            renderAll();
+
+            // Kiểm tra nếu vừa hoàn thành mốc 10/10 của ngày
+            const completedCount = progressData[selectedDayIndex].filter(Boolean).length;
+            if (completedCount === TASKS_PER_DAY && progressData[selectedDayIndex][taskIndex]) {
+                showToast(`Chúc mừng! Bạn đã hoàn thành 10/10 lần của Ngày ${selectedDayIndex + 1} (+300.000đ)`, 'success');
+            }
+        }
+
+        function toggleFullDay() {
+            const currentTasks = progressData[selectedDayIndex];
+            const isFull = currentTasks.every(Boolean);
+
+            // Nếu đã đủ 10/10 thì bỏ chọn tất cả, ngược lại đánh dấu đủ 10/10
+            progressData[selectedDayIndex] = Array(TASKS_PER_DAY).fill(!isFull);
+            saveData();
+            renderAll();
+
+            if (!isFull) {
+                showToast(`Đã hoàn thành toàn bộ Ngày ${selectedDayIndex + 1} (300.000đ)`, 'success');
+            } else {
+                showToast(`Đã đặt lại tiến độ Ngày ${selectedDayIndex + 1}`, 'info');
+            }
+        }
+
+        function selectDay(dayIndex) {
+            if (dayIndex >= 0 && dayIndex < TOTAL_DAYS) {
+                selectedDayIndex = dayIndex;
+                renderActiveDay();
+                renderDaysGrid();
+            }
+        }
+
+        function changeSelectedDay(delta) {
+            selectDay(selectedDayIndex + delta);
+        }
+
+        function jumpToCurrentIncomplete() {
+            const firstIncomplete = progressData.findIndex(day => day.filter(Boolean).length < TASKS_PER_DAY);
+            if (firstIncomplete !== -1) {
+                selectDay(firstIncomplete);
+                showToast(`Đã chuyển tới Ngày ${firstIncomplete + 1}`, 'info');
+            } else {
+                showToast('Tuyệt vời! Bạn đã hoàn thành tất cả 79 ngày!', 'success');
+            }
+        }
+
+        // ==========================================
+        // CẬP NHẬT GIAO DIỆN (RENDER)
+        // ==========================================
+        function renderDashboard() {
+            let totalCompletedTasks = 0;
+            let completedDaysCount = 0;
+
+            progressData.forEach(day => {
+                const count = day.filter(Boolean).length;
+                totalCompletedTasks += count;
+                if (count === TASKS_PER_DAY) {
+                    completedDaysCount++;
+                }
+            });
+
+            const totalEarned = totalCompletedTasks * AMOUNT_PER_TASK;
+            const totalRemaining = TOTAL_GOAL_AMOUNT - totalEarned;
+            const percentage = ((totalEarned / TOTAL_GOAL_AMOUNT) * 100).toFixed(1);
+
+            document.getElementById('statEarned').textContent = formatVND(totalEarned);
+            document.getElementById('statRemaining').textContent = formatVND(totalRemaining);
+            document.getElementById('statCompletedDays').textContent = completedDaysCount;
+            document.getElementById('statTotalTasks').textContent = `${totalCompletedTasks}/${TOTAL_DAYS * TASKS_PER_DAY} lần`;
+            document.getElementById('statPercent').textContent = `${percentage}%`;
+            document.getElementById('overallProgressBar').style.width = `${percentage}%`;
+        }
+
+        function renderActiveDay() {
+            const dayTasks = progressData[selectedDayIndex];
+            const completedCount = dayTasks.filter(Boolean).length;
+            const dayEarned = completedCount * AMOUNT_PER_TASK;
+            const dayPercent = (completedCount / TASKS_PER_DAY) * 100;
+            const isFullDay = completedCount === TASKS_PER_DAY;
+
+            // Tiêu đề & số liệu ngày
+            document.getElementById('activeDayTitle').textContent = `Ngày ${selectedDayIndex + 1}`;
+            document.getElementById('activeDayMoney').textContent = formatVND(dayEarned);
+            document.getElementById('activeDayCount').textContent = completedCount;
+            document.getElementById('dayProgressBar').style.width = `${dayPercent}%`;
+
+            // Trạng thái badge
+            const badge = document.getElementById('activeDayBadge');
+            if (isFullDay) {
+                badge.textContent = 'Hoàn thành 10/10';
+                badge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            } else if (completedCount > 0) {
+                badge.textContent = `Đang thực hiện (${completedCount}/10)`;
+                badge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
+            } else {
+                badge.textContent = 'Chưa bắt đầu';
+                badge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-slate-400';
+            }
+
+            // Nút điều hướng Trước / Sau
+            document.getElementById('btnPrevDay').disabled = selectedDayIndex === 0;
+            document.getElementById('btnNextDay').disabled = selectedDayIndex === TOTAL_DAYS - 1;
+
+            // Nút Hoàn thành cả ngày
+            const btnFullDay = document.getElementById('btnToggleFullDay');
+            if (isFullDay) {
+                btnFullDay.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95';
+                btnFullDay.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>Bỏ chọn cả ngày</span>
+                `;
+            } else {
+                btnFullDay.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/50 transition active:scale-95';
+                btnFullDay.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Hoàn thành cả ngày (10/10)</span>
+                `;
+            }
+
+            // Render 10 nút bấm (Lần 1 -> Lần 10)
+            const tasksGrid = document.getElementById('tasksGrid');
+            tasksGrid.innerHTML = dayTasks.map((isDone, idx) => {
+                const baseClasses = 'group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-xl border text-center transition-all duration-150 select-none active:scale-95 cursor-pointer';
+                const stateClasses = isDone
+                    ? 'bg-emerald-500/15 border-emerald-500/60 text-emerald-300 shadow-inner shadow-emerald-500/10'
+                    : 'bg-slate-950/80 hover:bg-slate-800/80 border-slate-800 hover:border-slate-700 text-slate-300';
+
+                return `
+                    <button type="button" onclick="toggleTask(${idx})" class="${baseClasses} ${stateClasses}" aria-pressed="${isDone}">
+                        <div class="flex items-center justify-between w-full mb-1.5">
+                            <span class="text-xs font-semibold ${isDone ? 'text-emerald-400' : 'text-slate-400'}">Lần ${idx + 1}</span>
+                            <span class="w-5 h-5 rounded-md flex items-center justify-center transition-colors ${isDone ? 'bg-emerald-500 text-slate-950' : 'bg-slate-900 border border-slate-700 text-transparent group-hover:border-slate-500'}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                        </div>
+                        <span class="text-base sm:text-lg font-extrabold tracking-tight ${isDone ? 'text-white' : 'text-slate-200'}">+30.000đ</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderDaysGrid() {
+            const daysGrid = document.getElementById('daysGrid');
+            daysGrid.innerHTML = progressData.map((dayTasks, idx) => {
+                const count = dayTasks.filter(Boolean).length;
+                const isSelected = idx === selectedDayIndex;
+                const isComplete = count === TASKS_PER_DAY;
+                const isInProgress = count > 0 && count < TASKS_PER_DAY;
+
+                let cardStyle = 'bg-slate-950/90 border-slate-800/90 text-slate-400 hover:border-slate-600';
+                let statusText = '0/10';
+                let statusColor = 'text-slate-600';
+
+                if (isComplete) {
+                    cardStyle = 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300 hover:bg-emerald-500/30';
+                    statusText = '10/10';
+                    statusColor = 'text-emerald-400 font-bold';
+                } else if (isInProgress) {
+                    cardStyle = 'bg-amber-500/15 border-amber-500/50 text-amber-200 hover:bg-amber-500/25';
+                    statusText = `${count}/10`;
+                    statusColor = 'text-amber-400 font-semibold';
+                }
+
+                // Viền nổi bật cho ngày đang được chọn thao tác
+                const ringStyle = isSelected
+                    ? 'ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-900 scale-[1.03] z-10'
+                    : '';
+
+                return `
+                    <button type="button" onclick="selectDay(${idx})" class="flex flex-col items-center justify-center py-2.5 px-1.5 rounded-xl border transition-all duration-150 active:scale-95 ${cardStyle} ${ringStyle}">
+                        <span class="text-xs font-bold ${isComplete ? 'text-white' : ''}">Ngày ${idx + 1}</span>
+                        <span class="text-[11px] mt-0.5 ${statusColor}">${statusText}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderActiveDay();
+            renderDaysGrid();
+        }
+
+        // ==========================================
+        // SAO LƯU / KHÔI PHỤC / RESET DỮ LIỆU
+        // ==========================================
+        function exportData() {
+            try {
+                const payload = {
+                    app: 'Goal79Days300k',
+                    exportedAt: new Date().toISOString(),
+                    data: progressData
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStr = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `sao-luu-79-ngay-${dateStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Đã tải xuống file sao lưu JSON!', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('Có lỗi khi tạo file sao lưu.', 'error');
+            }
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedArray = Array.isArray(parsed) ? parsed : parsed.data;
+
+                    if (Array.isArray(importedArray) && importedArray.length === TOTAL_DAYS) {
+                        progressData = importedArray.map(day =>
+                            Array.isArray(day) && day.length === TASKS_PER_DAY
+                                ? day.map(Boolean)
+                                : Array(TASKS_PER_DAY).fill(false)
+                        );
+                        saveData();
+                        renderAll();
+                        showToast('Khôi phục dữ liệu thành công!', 'success');
+                    } else {
+                        showToast('File không đúng định dạng 79 ngày!', 'error');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('File JSON bị lỗi hoặc không hợp lệ!', 'error');
+                } finally {
+                    event.target.value = ''; // Reset input file
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            progressData = createEmptyData();
+            selectedDayIndex = 0;
+            saveData();
+            renderAll();
+            closeResetModal();
+            showToast('Đã đặt lại toàn bộ dữ liệu về 0đ.', 'info');
+        }
+
+        // ==========================================
+        // THÔNG BÁO TOAST
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-slate-700 text-slate-200'
+            };
+
+            toast.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            // Hiệu ứng hiện ra
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Tự động ẩn sau 3 giây
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Khởi chạy ứng dụng khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
